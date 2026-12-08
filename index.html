@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURA — HND 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#fff;color:#000;overflow:hidden}
+.hidden{display:none!important}
+
+/* LOCK SCREEN */
+.lock{position:fixed;inset:0;background:linear-gradient(135deg,#00E400 0%,#00E400 48%,#fff 48%,#fff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:100}
+.lockBox{width:100%;max-width:350px;background:#fff;border:3px solid #000;border-radius:24px;overflow:hidden;box-shadow:0 15px 30px rgba(0,0,0,.3)}
+.lockTop{background:#00E400;padding:22px 10px 12px}
+.lockTop h1{font-size:52px;font-weight:900;letter-spacing:2px;color:#000}
+.lockTop h1 span{color:#fff;text-shadow:2px 2px 0 #000}
+.lockTop p{font-size:11px;font-weight:900;letter-spacing:3px;margin-top:4px}
+.lockBottom{padding:14px;background:#fff}
+.lockBottom small{color:#00A800;letter-spacing:3px;font-weight:900;font-size:10px}
+.lockBottom b{font-size:13px}
+.lockDesc{font-size:12px;font-weight:600;margin-top:14px;background:#fff;padding:10px 14px;border-radius:12px;border:2px solid #000;max-width:340px;line-height:1.45}
+.bioRow{display:flex;gap:16px;margin-top:16px}
+.bioBtn{width:96px;height:96px;border-radius:50%;border:3px solid #000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;transition:.2s;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.bioBtn:active{transform:scale(.95)}
+.bioBtn small{font-size:10px;font-weight:900;margin-top:4px;letter-spacing:.5px}
+.bioBtn.active{background:#00E400;color:#fff}
+.status{margin-top:14px;font-size:12px;font-weight:800;background:#fff;padding:8px 16px;border-radius:20px;border:2px solid #000;max-width:340px}
+.verse{margin-top:14px;font-size:11.5px;line-height:1.5;background:#000;color:#fff;padding:12px 14px;border-radius:14px;max-width:340px;border:2px solid #00E400}
+.verse i{color:#00E400;display:block;margin-bottom:4px}
+.verse small{display:block;color:#aaa;font-size:9px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase}
+
+/* BLANK SPACE + AI LIGHT (EMPTY CORE FOR FUTURE AI) */
+.blank{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.aiWrap{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center}
+.orbit{position:absolute;border:1.5px dashed #00E400;border-radius:50%;animation:spin 12s linear infinite}
+.orbit.r1{width:300px;height:300px}
+.orbit.r2{width:235px;height:235px;animation-direction:reverse;animation-duration:8s;border-color:#000;opacity:.4}
+.orbitDot{position:absolute;width:10px;height:10px;background:#00E400;border-radius:50%;top:-5px;left:50%;box-shadow:0 0 12px #00E400}
+.orbitDot.d2{background:#000;top:auto;bottom:-5px}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.aiLight{width:205px;height:205px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;background:conic-gradient(from 0deg,#00E400,#000,#00E400,#fff,#00E400,#000,#00E400);animation:float 4s ease-in-out infinite;box-shadow:0 0 40px rgba(0,228,0,.6),0 0 90px rgba(0,228,0,.25),inset 0 0 30px rgba(255,255,255,.6);border:4px solid #000}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+.aiLight::before{content:'';position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #fff 0%, #E8FFE8 20%, #00E400 55%, #000 100%);border:2px solid #000}
+.inner{position:relative;z-index:3;text-align:center;line-height:1}
+.inner .cura{font-size:42px;font-weight:900;color:#000;letter-spacing:1px;text-shadow:0 1px 0 #fff}
+.inner .plus{font-size:22px;color:#00A800;font-weight:900}
+.inner .care{font-size:10px;letter-spacing:3px;font-weight:900;color:#000;margin-top:6px}
+.pulse{position:absolute;width:205px;height:205px;border-radius:50%;border:2px solid #00E400;animation:pulse 2s ease-out infinite;z-index:1}
+.pulse.p2{animation-delay:1s;border-color:#000}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.hint{margin-top:26px;text-align:center}
+.hint b{font-size:16px}
+.hint p{font-size:12px;color:#555;margin-top:6px;line-height:1.5}
+.hint span{background:#000;color:#00E400;padding:8px 18px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block;margin-top:12px;border:2px solid #00E400}
+.topSmall{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.topSmall b{font-size:18px;letter-spacing:1px}
+.topSmall b span{color:#00E400}
+.topSmall button{background:#000;color:#fff;border:none;padding:7px 14px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer}
+
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:#000;color:#00E400;padding:11px 18px;border-radius:30px;font-weight:900;font-size:12px;transition:.4s;z-index:200;border:2px solid #00E400}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.vibrate{animation:vib .3s}
+@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">Welcome to CURA 💚</div>
+
+<!-- LOCK SCREEN -->
+<div class="lock" id="lockScreen">
+  <div class="lockBox">
+    <div class="lockTop"><h1>CUR<span>A</span></h1><p>CARE • CURE • COMFORT</p></div>
+    <div class="lockBottom"><small>PRIVATE • ONLY YOU • HND 2026</small><br><b>Your Personal HND Study App</b></div>
+  </div>
+  <p class="lockDesc" id="lockDesc">No password. Only <b>your fingerprint</b> or <b>your face</b> can open CURA.</p>
+  <div class="bioRow">
+    <div class="bioBtn" id="fingerBtn" onclick="handleBiometric('fingerprint')">👆<small>FINGERPRINT</small></div>
+    <div class="bioBtn" id="faceBtn" onclick="handleBiometric('face')">😊<small>FACE ID</small></div>
+  </div>
+  <div class="status" id="bioStatus">Checking solo owner status...</div>
+  <div class="verse" id="weeklyVerse"></div>
+</div>
+
+<!-- MAIN - CLEAN EMPTY WORKSPACE + AI LIGHT -->
+<div id="mainApp" class="hidden">
+  <div class="blank">
+    <div class="topSmall"><b>CUR<span>A</span></b><button onclick="lockApp()">🔒 Lock</button></div>
+    <div class="aiWrap">
+      <div class="orbit r1"><div class="orbitDot"></div></div>
+      <div class="orbit r2"><div class="orbitDot d2"></div></div>
+      <div class="pulse"></div><div class="pulse p2"></div>
+      <div class="aiLight" onclick="toast('AI Mode ready for future upgrade 💚')">
+        <div class="inner"><div class="plus">+</div><div class="cura">CURA</div><div class="care">HND • AI CORE</div></div>
+      </div>
+    </div>
+    <div class="hint">
+      <b>Welcome to CURA 💚</b>
+      <p>Your private HND workspace is unlocked.<br>AI Mode will live right here.</p>
+      <span>AI MODE • STANDBY</span>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK (Compat v10 for clean GitHub Pages single-file drop-in) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+
+<script>
+// ============================================================
+// 1. FIREBASE CONFIG FOR CURA-HND
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCBuaHdPOxDMkevy1FfiAXO7Yc8lr_-kzE",
+  authDomain: "cura-hnd.firebaseapp.com",
+  projectId: "cura-hnd",
+  storageBucket: "cura-hnd.firebasestorage.app",
+  messagingSenderId: "615651303945",
+  appId: "1:615651303945:web:e74187a947266c2f9c8ed8",
+  measurementId: "G-CKFYBFM923"
+};
+
+let db = null;
+let analytics = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  if (typeof firebase.analytics === "function") {
+    analytics = firebase.analytics();
+  }
+} catch (e) {
+  console.warn("Firebase initialization fallback:", e);
+}
+
+// ============================================================
+// 2. WEEKLY STUDY SCRIPTURE PROMPTS (ROTATES EVERY 7 DAYS)
+// ============================================================
+const STUDY_VERSES = [
+  { summary: "God can do far more than we ask or imagine, giving strength and vision beyond our limits.", ref: "Ephesians 3:20" },
+  { summary: "Ask God generously for wisdom when you lack it, and it will be given to guide your learning.", ref: "James 1:5" },
+  { summary: "Dedicate yourself to careful, diligent study so you handle truth and knowledge faithfully.", ref: "2 Timothy 2:15" },
+  { summary: "Christ gives strength for every challenge and demand along the way.", ref: "Philippians 4:13" },
+  { summary: "Trust God wholeheartedly rather than relying solely on your own limited understanding, and let Him guide your path.", ref: "Proverbs 3:5-6" },
+  { summary: "True wisdom comes from God, bringing clear knowledge and sound understanding.", ref: "Proverbs 2:6" },
+  { summary: "Commit your work to God and your plans and thoughts will be firmly established.", ref: "Proverbs 16:3" },
+  { summary: "Be strong and courageous without fear, knowing God goes with you wherever you go.", ref: "Joshua 1:9" },
+  { summary: "A discerning mind gathers knowledge, and attentive ears seek out understanding.", ref: "Proverbs 18:15" },
+  { summary: "Put your full effort and focus into whatever task is in front of you.", ref: "Ecclesiastes 9:10" },
+  { summary: "Do not grow weary in doing good work, for harvest and reward come in due time.", ref: "Galatians 6:9" },
+  { summary: "God gives a spirit of power, love, and a disciplined, sound mind rather than fear.", ref: "2 Timothy 1:7" }
+];
+
+function renderWeeklyVerse() {
+  const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+  const currentWeekNumber = Math.floor(Date.now() / oneWeekMs);
+  const verse = STUDY_VERSES[currentWeekNumber % STUDY_VERSES.length];
+  document.getElementById("weeklyVerse").innerHTML =
+    `<i>"${verse.summary}"</i><b>${verse.ref}</b><small>Weekly Study Verse • Changes Every Week</small>`;
+}
+
+// ============================================================
+// 3. WEBAUTHN FINGERPRINT & FACE ID + SOLO OWNER LOCK
+// ============================================================
+let ownerRecord = { is_registered: false, credential_id: "" };
+
+function toast(t) {
+  const el = document.getElementById("toast");
+  el.innerText = t;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function bufToBase64Url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let str = "";
+  for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBuf(base64url) {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = base64.length % 4 ? "=".repeat(4 - (base64.length % 4)) : "";
+  const bin = atob(base64 + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function loadOwnerState() {
+  const statusEl = document.getElementById("bioStatus");
+  const descEl = document.getElementById("lockDesc");
+  try {
+    if (db) {
+      const snap = await db.collection("cura_config").doc("solo_owner").get();
+      if (snap.exists && snap.data().is_registered) {
+        ownerRecord = snap.data();
+      }
+    } else {
+      const localCred = localStorage.getItem("cura_solo_cred_id");
+      if (localCred) ownerRecord = { is_registered: true, credential_id: localCred };
+    }
+
+    if (!ownerRecord.is_registered) {
+      descEl.innerHTML = "<b>First-Time Solo Setup:</b> Tap Fingerprint or Face ID once to lock CURA permanently to <b>you</b>.";
+      statusEl.innerText = "Ready for First-Time Owner Registration";
+    } else {
+      descEl.innerHTML = "Solo Owner Locked. Only <b>your fingerprint</b> or <b>your face</b> can open CURA.";
+      statusEl.innerText = "Tap fingerprint or face to unlock";
+    }
+  } catch (err) {
+    statusEl.innerText = "Tap fingerprint or face to unlock";
+  }
+}
+
+async function handleBiometric(method) {
+  const btn = method === "fingerprint" ? document.getElementById("fingerBtn") : document.getElementById("faceBtn");
+  const statusEl = document.getElementById("bioStatus");
+  const label = method === "fingerprint" ? "Fingerprint" : "Face ID";
+
+  if (!window.PublicKeyCredential) {
+    statusEl.innerText = "❌ Biometrics require HTTPS (GitHub Pages) & modern phone browser.";
+    return;
+  }
+
+  btn.classList.add("active");
+  if (navigator.vibrate) navigator.vibrate(70);
+
+  try {
+    if (!ownerRecord.is_registered) {
+      statusEl.innerText = `Scanning ${label} to register Solo Owner...`;
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userId = crypto.getRandomValues(new Uint8Array(16));
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "CURA HND App" },
+          user: { id: userId, name: "solo-owner@cura.hnd", displayName: "CURA Solo Owner" },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required",
+            residentKey: "preferred"
+          },
+          timeout: 60000
+        }
+      });
+
+      const credId = bufToBase64Url(cred.rawId);
+      ownerRecord = { is_registered: true, credential_id: credId };
+
+      if (db) {
+        await db.collection("cura_config").doc("solo_owner").set({
+          is_registered: true,
+          credential_id: credId,
+          registered_at: new Date().toISOString()
+        });
+      }
+      localStorage.setItem("cura_solo_cred_id", credId);
+
+      statusEl.innerText = `✅ Solo Owner Registered with ${label}!`;
+      toast("CURA locked to you permanently ✅");
+      setTimeout(openMainApp, 600);
+      return;
+    }
+
+    statusEl.innerText = `Verifying ${label}...`;
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{
+          id: base64UrlToBuf(ownerRecord.credential_id),
+          type: "public-key",
+          transports: ["internal"]
+        }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    });
+
+    const returnedId = bufToBase64Url(assertion.rawId);
+    if (returnedId === ownerRecord.credential_id) {
+      statusEl.innerText = "✅ Verified! Welcome back!";
+      toast(`Unlocked with ${label} ✅`);
+      setTimeout(openMainApp, 450);
+    } else {
+      throw new Error("Biometric mismatch");
+    }
+  } catch (err) {
+    btn.classList.remove("active");
+    document.getElementById("lockScreen").classList.add("vibrate");
+    setTimeout(() => document.getElementById("lockScreen").classList.remove("vibrate"), 300);
+    statusEl.innerText = "❌ Not recognized or cancelled. Only the registered owner can enter.";
+  }
+}
+
+function openMainApp() {
+  document.getElementById("lockScreen").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+}
+
+function lockApp() {
+  document.getElementById("mainApp").classList.add("hidden");
+  document.getElementById("lockScreen").classList.remove("hidden");
+  document.getElementById("fingerBtn").classList.remove("active");
+  document.getElementById("faceBtn").classList.remove("active");
+  document.getElementById("bioStatus").innerText = "Tap fingerprint or face to unlock";
+  toast("CURA locked 🔒");
+}
+
+renderWeeklyVerse();
+loadOwnerState();
+</script>
+</body>
+</html>
