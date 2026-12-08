@@ -20,12 +20,17 @@ body{background:#fff;color:#000;overflow:hidden}
 .lockBottom small{color:#00A800;letter-spacing:3px;font-weight:900;font-size:10px}
 .lockBottom b{font-size:13px}
 .lockDesc{font-size:12px;font-weight:600;margin-top:14px;background:#fff;padding:10px 14px;border-radius:12px;border:2px solid #000;max-width:340px;line-height:1.45}
-.bioRow{display:flex;gap:16px;margin-top:16px}
+.setupChecklist{display:flex;gap:8px;margin-top:10px;font-size:11px;font-weight:800}
+.setupChip{background:#fff;border:2px solid #000;border-radius:999px;padding:4px 10px}
+.setupChip.done{background:#00E400}
+.bioRow{display:flex;gap:16px;margin-top:14px}
 .bioBtn{width:96px;height:96px;border-radius:50%;border:3px solid #000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;transition:.2s;box-shadow:0 6px 14px rgba(0,0,0,.15)}
 .bioBtn:active{transform:scale(.95)}
 .bioBtn small{font-size:10px;font-weight:900;margin-top:4px;letter-spacing:.5px}
 .bioBtn.active{background:#00E400;color:#fff}
+.bioBtn.done{border-color:#008000;background:#eaffea}
 .status{margin-top:14px;font-size:12px;font-weight:800;background:#fff;padding:8px 16px;border-radius:20px;border:2px solid #000;max-width:340px}
+.skipFaceBtn{margin-top:8px;background:#fff;color:#000;border:2px solid #000;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800;cursor:pointer}
 .verse{margin-top:14px;font-size:11.5px;line-height:1.5;background:#000;color:#fff;padding:12px 14px;border-radius:14px;max-width:340px;border:2px solid #00E400}
 .verse i{color:#00E400;display:block;margin-bottom:4px}
 .verse small{display:block;color:#aaa;font-size:9px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase}
@@ -67,17 +72,22 @@ body{background:#fff;color:#000;overflow:hidden}
 <body>
 <div class="toast" id="toast">Welcome to CURA 💚</div>
 
-<!-- LOCK SCREEN -->
+<!-- LOCK SCREEN (NO PASSWORD / NO PIN) -->
 <div class="lock" id="lockScreen">
   <div class="lockBox">
     <div class="lockTop"><h1>CUR<span>A</span></h1><p>CARE • CURE • COMFORT</p></div>
     <div class="lockBottom"><small>PRIVATE • ONLY YOU • HND 2026</small><br><b>Your Personal HND Study App</b></div>
   </div>
   <p class="lockDesc" id="lockDesc">No password. Only <b>your fingerprint</b> or <b>your face</b> can open CURA.</p>
+  <div class="setupChecklist hidden" id="setupChecklist">
+    <div class="setupChip" id="chipFinger">1. Fingerprint: Pending</div>
+    <div class="setupChip" id="chipFace">2. Face ID: Pending</div>
+  </div>
   <div class="bioRow">
     <div class="bioBtn" id="fingerBtn" onclick="handleBiometric('fingerprint')">👆<small>FINGERPRINT</small></div>
     <div class="bioBtn" id="faceBtn" onclick="handleBiometric('face')">😊<small>FACE ID</small></div>
   </div>
+  <button class="skipFaceBtn hidden" id="skipFaceBtn" onclick="completeSetupWithoutFace()">Device has no Face ID • Finish Setup</button>
   <div class="status" id="bioStatus">Checking solo owner status...</div>
   <div class="verse" id="weeklyVerse"></div>
 </div>
@@ -160,9 +170,20 @@ function renderWeeklyVerse() {
 }
 
 // ============================================================
-// 3. WEBAUTHN FINGERPRINT & FACE ID + SOLO OWNER LOCK
+// 3. WEBAUTHN SOLO OWNER LOCK:
+//    - First time: both Fingerprint & Face ID are required
+//    - Later unlocks: either Fingerprint OR Face ID works
 // ============================================================
-let ownerRecord = { is_registered: false, credential_id: "" };
+let ownerRecord = {
+  is_registered: false,
+  fingerprint_id: "",
+  face_id: ""
+};
+
+let pendingSetup = {
+  fingerprint_id: "",
+  face_id: ""
+};
 
 function toast(t) {
   const el = document.getElementById("toast");
@@ -187,28 +208,165 @@ function base64UrlToBuf(base64url) {
   return bytes.buffer;
 }
 
+function updateSetupUI() {
+  const checklist = document.getElementById("setupChecklist");
+  const chipFinger = document.getElementById("chipFinger");
+  const chipFace = document.getElementById("chipFace");
+  const fingerBtn = document.getElementById("fingerBtn");
+  const faceBtn = document.getElementById("faceBtn");
+  const skipFaceBtn = document.getElementById("skipFaceBtn");
+  const descEl = document.getElementById("lockDesc");
+  const statusEl = document.getElementById("bioStatus");
+
+  if (!ownerRecord.is_registered) {
+    checklist.classList.remove("hidden");
+    descEl.innerHTML = "<b>First-Time Solo Setup:</b> Register <b>both Fingerprint and Face ID</b> once. After setup, either one can unlock CURA.";
+
+    if (pendingSetup.fingerprint_id) {
+      chipFinger.textContent = "1. Fingerprint: Saved ✅";
+      chipFinger.classList.add("done");
+      fingerBtn.classList.add("done");
+    } else {
+      chipFinger.textContent = "1. Fingerprint: Required";
+      chipFinger.classList.remove("done");
+      fingerBtn.classList.remove("done");
+    }
+
+    if (pendingSetup.face_id) {
+      chipFace.textContent = "2. Face ID: Saved ✅";
+      chipFace.classList.add("done");
+      faceBtn.classList.add("done");
+    } else {
+      chipFace.textContent = "2. Face ID: Required";
+      chipFace.classList.remove("done");
+      faceBtn.classList.remove("done");
+    }
+
+    if (pendingSetup.fingerprint_id && !pendingSetup.face_id) {
+      skipFaceBtn.classList.remove("hidden");
+      statusEl.innerText = "Fingerprint saved! Now tap FACE ID to complete both.";
+    } else if (!pendingSetup.fingerprint_id) {
+      skipFaceBtn.classList.add("hidden");
+      statusEl.innerText = "Step 1 of 2: Tap FINGERPRINT to register";
+    }
+  } else {
+    checklist.classList.add("hidden");
+    skipFaceBtn.classList.add("hidden");
+    fingerBtn.classList.remove("done");
+    faceBtn.classList.remove("done");
+    descEl.innerHTML = "Solo Owner Locked. Use <b>either your fingerprint or your face</b> to open CURA.";
+    statusEl.innerText = "Tap fingerprint or face to unlock";
+  }
+}
+
+async function createPasskey(accountLabel) {
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const userId = crypto.getRandomValues(new Uint8Array(16));
+  const cred = await navigator.credentials.create({
+    publicKey: {
+      challenge,
+      rp: { name: "CURA HND App" },
+      user: {
+        id: userId,
+        name: accountLabel,
+        displayName: "CURA Solo Owner"
+      },
+      pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        userVerification: "required",
+        residentKey: "preferred"
+      },
+      timeout: 60000
+    }
+  });
+  return bufToBase64Url(cred.rawId);
+}
+
+async function verifyPasskey(allowedIds, label) {
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const allowCredentials = allowedIds
+    .filter(Boolean)
+    .map(id => ({
+      id: base64UrlToBuf(id),
+      type: "public-key",
+      transports: ["internal"]
+    }));
+
+  const assertion = await navigator.credentials.get({
+    publicKey: {
+      challenge,
+      allowCredentials,
+      userVerification: "required",
+      timeout: 60000
+    }
+  });
+
+  const returnedId = bufToBase64Url(assertion.rawId);
+  if (!allowedIds.includes(returnedId)) {
+    throw new Error(`${label} credential did not match solo owner`);
+  }
+  return returnedId;
+}
+
+async function finalizeOwnerRegistration() {
+  const finalRecord = {
+    is_registered: true,
+    fingerprint_id: pendingSetup.fingerprint_id,
+    face_id: pendingSetup.face_id,
+    registered_at: new Date().toISOString()
+  };
+
+  if (db) {
+    await db.collection("cura_config").doc("solo_owner").set(finalRecord);
+  }
+  localStorage.setItem("cura_solo_owner", JSON.stringify(finalRecord));
+  ownerRecord = finalRecord;
+  updateSetupUI();
+  document.getElementById("bioStatus").innerText = "✅ Both biometrics registered! Either one can unlock CURA.";
+  toast("CURA locked to you permanently ✅");
+  setTimeout(openMainApp, 650);
+}
+
+async function completeSetupWithoutFace() {
+  if (!pendingSetup.fingerprint_id) {
+    toast("Register Fingerprint first 👆");
+    return;
+  }
+  pendingSetup.face_id = pendingSetup.fingerprint_id;
+  try {
+    await finalizeOwnerRegistration();
+  } catch (err) {
+    document.getElementById("bioStatus").innerText = "❌ Could not save registration. Check connection.";
+  }
+}
+
 async function loadOwnerState() {
   const statusEl = document.getElementById("bioStatus");
-  const descEl = document.getElementById("lockDesc");
   try {
     if (db) {
       const snap = await db.collection("cura_config").doc("solo_owner").get();
       if (snap.exists && snap.data().is_registered) {
-        ownerRecord = snap.data();
+        const d = snap.data();
+        ownerRecord = {
+          is_registered: true,
+          fingerprint_id: d.fingerprint_id || d.credential_id || "",
+          face_id: d.face_id || d.credential_id || ""
+        };
       }
-    } else {
-      const localCred = localStorage.getItem("cura_solo_cred_id");
-      if (localCred) ownerRecord = { is_registered: true, credential_id: localCred };
     }
 
     if (!ownerRecord.is_registered) {
-      descEl.innerHTML = "<b>First-Time Solo Setup:</b> Tap Fingerprint or Face ID once to lock CURA permanently to <b>you</b>.";
-      statusEl.innerText = "Ready for First-Time Owner Registration";
-    } else {
-      descEl.innerHTML = "Solo Owner Locked. Only <b>your fingerprint</b> or <b>your face</b> can open CURA.";
-      statusEl.innerText = "Tap fingerprint or face to unlock";
+      const savedLocal = localStorage.getItem("cura_solo_owner");
+      if (savedLocal) {
+        const parsed = JSON.parse(savedLocal);
+        if (parsed && parsed.is_registered) ownerRecord = parsed;
+      }
     }
+
+    updateSetupUI();
   } catch (err) {
+    updateSetupUI();
     statusEl.innerText = "Tap fingerprint or face to unlock";
   }
 }
@@ -219,7 +377,7 @@ async function handleBiometric(method) {
   const label = method === "fingerprint" ? "Fingerprint" : "Face ID";
 
   if (!window.PublicKeyCredential) {
-    statusEl.innerText = "❌ Biometrics require HTTPS (GitHub Pages) & modern phone browser.";
+    statusEl.innerText = "❌ Biometrics require HTTPS (GitHub Pages) & a supported browser.";
     return;
   }
 
@@ -227,72 +385,51 @@ async function handleBiometric(method) {
   if (navigator.vibrate) navigator.vibrate(70);
 
   try {
+    // FIRST-TIME SETUP: REQUIRE BOTH FINGERPRINT AND FACE ID
     if (!ownerRecord.is_registered) {
-      statusEl.innerText = `Scanning ${label} to register Solo Owner...`;
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
-      const userId = crypto.getRandomValues(new Uint8Array(16));
-
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge,
-          rp: { name: "CURA HND App" },
-          user: { id: userId, name: "solo-owner@cura.hnd", displayName: "CURA Solo Owner" },
-          pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
-          authenticatorSelection: {
-            authenticatorAttachment: "platform",
-            userVerification: "required",
-            residentKey: "preferred"
-          },
-          timeout: 60000
+      if (method === "fingerprint") {
+        statusEl.innerText = "Step 1/2: Registering Fingerprint...";
+        pendingSetup.fingerprint_id = await createPasskey("cura-fingerprint@solo.hnd");
+        updateSetupUI();
+        if (!pendingSetup.face_id) {
+          statusEl.innerText = "✅ Fingerprint saved! Now tap FACE ID (Step 2/2).";
+          toast("Fingerprint saved • Now scan Face ID");
+          return;
         }
-      });
-
-      const credId = bufToBase64Url(cred.rawId);
-      ownerRecord = { is_registered: true, credential_id: credId };
-
-      if (db) {
-        await db.collection("cura_config").doc("solo_owner").set({
-          is_registered: true,
-          credential_id: credId,
-          registered_at: new Date().toISOString()
-        });
+      } else {
+        statusEl.innerText = "Step 2/2: Registering Face ID...";
+        pendingSetup.face_id = await createPasskey("cura-faceid@solo.hnd");
+        updateSetupUI();
+        if (!pendingSetup.fingerprint_id) {
+          statusEl.innerText = "✅ Face ID saved! Now tap FINGERPRINT (Step 1/2).";
+          toast("Face ID saved • Now scan Fingerprint");
+          return;
+        }
       }
-      localStorage.setItem("cura_solo_cred_id", credId);
 
-      statusEl.innerText = `✅ Solo Owner Registered with ${label}!`;
-      toast("CURA locked to you permanently ✅");
-      setTimeout(openMainApp, 600);
+      await finalizeOwnerRegistration();
       return;
     }
 
+    // SUBSEQUENT UNLOCKS: EITHER FINGERPRINT OR FACE ID IS ALLOWED
     statusEl.innerText = `Verifying ${label}...`;
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge,
-        allowCredentials: [{
-          id: base64UrlToBuf(ownerRecord.credential_id),
-          type: "public-key",
-          transports: ["internal"]
-        }],
-        userVerification: "required",
-        timeout: 60000
-      }
-    });
+    const allowedIds = method === "fingerprint"
+      ? [ownerRecord.fingerprint_id, ownerRecord.face_id]
+      : [ownerRecord.face_id, ownerRecord.fingerprint_id];
 
-    const returnedId = bufToBase64Url(assertion.rawId);
-    if (returnedId === ownerRecord.credential_id) {
-      statusEl.innerText = "✅ Verified! Welcome back!";
-      toast(`Unlocked with ${label} ✅`);
-      setTimeout(openMainApp, 450);
-    } else {
-      throw new Error("Biometric mismatch");
-    }
+    await verifyPasskey(allowedIds, label);
+    statusEl.innerText = "✅ Verified! Welcome back!";
+    toast(`Unlocked with ${label} ✅`);
+    setTimeout(openMainApp, 450);
   } catch (err) {
     btn.classList.remove("active");
     document.getElementById("lockScreen").classList.add("vibrate");
     setTimeout(() => document.getElementById("lockScreen").classList.remove("vibrate"), 300);
-    statusEl.innerText = "❌ Not recognized or cancelled. Only the registered owner can enter.";
+    if (!ownerRecord.is_registered && method === "face") {
+      statusEl.innerText = "❌ Face scan failed or unavailable on this phone. Tap 'Device has no Face ID' below if needed.";
+    } else {
+      statusEl.innerText = "❌ Not recognized or cancelled. Only the registered owner can enter.";
+    }
   }
 }
 
@@ -306,6 +443,7 @@ function lockApp() {
   document.getElementById("lockScreen").classList.remove("hidden");
   document.getElementById("fingerBtn").classList.remove("active");
   document.getElementById("faceBtn").classList.remove("active");
+  updateSetupUI();
   document.getElementById("bioStatus").innerText = "Tap fingerprint or face to unlock";
   toast("CURA locked 🔒");
 }
