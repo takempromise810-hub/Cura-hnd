@@ -1,0 +1,67 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#fff;color:#000;overflow-y:auto}
+.hidden{display:none!important}
+
+/* LOCK SCREEN */
+.lock{min-height:100vh;width:100%;background:linear-gradient(135deg,#00E400 0%,#00E400 48%,#fff 48%,#fff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:100}
+.lockBox{width:100%;max-width:350px;background:#fff;border:3px solid #000;border-radius:24px;overflow:hidden;box-shadow:0 15px 30px rgba(0,0,0,.3)}
+.lockTop{background:#00E400;padding:22px 10px 12px}
+.lockTop h1{font-size:52px;font-weight:900;letter-spacing:2px;color:#000}
+.lockTop h1 span{color:#fff;text-shadow:2px 2px 0 #000}
+.lockTop p{font-size:11px;font-weight:900;letter-spacing:3px;margin-top:4px}
+.lockBottom{padding:14px;background:#fff}
+.lockBottom small{color:#00A800;letter-spacing:3px;font-weight:900;font-size:10px}
+.lockBottom b{font-size:13px}
+.lockDesc{font-size:12px;font-weight:600;margin-top:14px;background:#fff;padding:10px 14px;border-radius:12px;border:2px solid #000;max-width:340px;line-height:1.45}
+.setupChecklist{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;font-size:11px;font-weight:800}
+.setupChip{background:#fff;border:2px solid #000;border-radius:999px;padding:4px 10px}
+.setupChip.done{background:#00E400}
+.bioRow{display:flex;gap:16px;margin-top:14px}
+.bioBtn{width:96px;height:96px;border-radius:50%;border:3px solid #000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;transition:.2s;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.bioBtn:active{transform:scale(.95)}
+.bioBtn small{font-size:10px;font-weight:900;margin-top:4px;letter-spacing:.5px}
+.bioBtn.active{background:#00E400;color:#fff}
+.bioBtn.done{border-color:#008000;background:#eaffea}
+.camToggleBtn{margin-top:12px;background:#fff;color:#000;border:2px solid #000;border-radius:999px;padding:7px 15px;font-size:11px;font-weight:800;cursor:pointer}
+.cameraBox{margin-top:12px;width:100%;max-width:300px;background:#000;color:#fff;border:3px solid #000;border-radius:18px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.cameraBox video{width:100%;max-height:220px;border-radius:12px;background:#111;transform:scaleX(-1);object-fit:cover}
+.cameraCaption{font-size:10.5px;color:#ccc;margin-top:6px;line-height:1.35}
+.camStopBtn{margin-top:8px;background:#00E400;color:#000;border:none;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:900;cursor:pointer}
+.status{margin-top:14px;font-size:12px;font-weight:800;background:#fff;padding:8px 16px;border-radius:20px;border:2px solid #000;max-width:340px}
+.skipFaceBtn{margin-top:8px;background:#fff;color:#000;border:2px solid #000;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800;cursor:pointer}
+.verse{margin-top:14px;font-size:11.5px;line-height:1.5;background:#000;color:#fff;padding:12px 14px;border-radius:14px;max-width:340px;border:2px solid #00E400}
+.verse i{color:#00E400;display:block;margin-bottom:4px}
+.verse small{display:block;color:#aaa;font-size:9px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase}
+
+/* BLANK SPACE + AI LIGHT (EMPTY CORE FOR FUTURE AI) */
+.blank{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.aiWrap{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center}
+.orbit{position:absolute;border:1.5px dashed #00E400;border-radius:50%;animation:spin 12s linear infinite}
+.orbit.r1{width:300px;height:300px}
+.orbit.r2{width:235px;height:235px;animation-direction:reverse;animation-duration:8s;border-color:#000;opacity:.4}
+.orbitDot{position:absolute;width:10px;height:10px;background:#00E400;border-radius:50%;top:-5px;left:50%;box-shadow:0 0 12px #00E400}
+.orbitDot.d2{background:#000;top:auto;bottom:-5px}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.aiLight{width:205px;height:205px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;background:conic-gradient(from 0deg,#00E400,#000,#00E400,#fff,#00E400,#000,#00E400);animation:float 4s ease-in-out infinite;box-shadow:0 0 40px rgba(0,228,0,.6),0 0 90px rgba(0,228,0,.25),inset 0 0 30px rgba(255,255,255,.6);border:4px solid #000}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+.aiLight::before{content:'';position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #fff 0%, #E8FFE8 20%, #00E400 55%, #000 100%);border:2px solid #000}
+.inner{position:relative;z-index:3;text-align:center;line-height:1}
+.inner .cura{font-size:42px;font-weight:900;color:#000;letter-spacing:1px;text-shadow:0 1px 0 #fff}
+.inner .plus{font-size:22px;color:#00A800;font-weight:900}
+.inner .care{font-size:10px;letter-spacing:3px;font-weight:900;color:#000;margin-top:6px}
+.pulse{position:absolute;width:205px;height:205px;border-radius:50%;border:2px solid #00E400;animation:pulse 2s ease-out infinite;z-index:1}
+.pulse.p2{animation-delay:1s;border-color:#000}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.hint{margin-top:26px;text-align:center}
+.hint b{font-size:16px}
+.hint p{font-size:12px;color:#555;margin-top:6px;line-height:1.5}
+.hint span{background:#000;color:#00E400;padding:8px 18px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block;margin-top:12px;border:2px solid #00E400}
+.topSmall{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.topSmall b{font-size:18px;letter-spacing:1px}
+.topSmall b span{color:#00E400}
+.topSmall button{background:#000;color:#fff;border:none;padding:7px 14px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer}
+
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:#000;color:#00E400;padding:11px 18px;border-radius:30px;font-weight:900;font-size:12px;transition:.4s;z-index:200;border:2px solid #00E400}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.vibrate{animation:vib .3s}
+@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
